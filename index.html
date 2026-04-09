@@ -250,6 +250,42 @@ a{color:#86c7ff}
   .subnav{overflow:auto;flex-wrap:nowrap;padding-bottom:4px}
   .tablewrap{max-height:520px}
 }
+
+.command-center{
+  margin: 18px 0 28px;
+  padding: 18px 20px 20px;
+  border: 1px solid rgba(255,255,255,.08);
+  background: linear-gradient(180deg, rgba(11,24,44,.92), rgba(8,18,32,.86));
+  box-shadow: 0 20px 40px rgba(0,0,0,.18);
+}
+.command-grid{display:grid; grid-template-columns:1.45fr .75fr; gap:18px; align-items:start;}
+.command-copy h3{margin:0 0 8px; font-size:1.05rem;}
+.command-copy p{margin:0; color:#b9c9e2;}
+.command-copy .small{margin-top:10px;}
+.command-pills{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+.command-pill{padding:7px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.04); color:#dbe8fb; font-size:.78rem;}
+.command-actions{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:14px;}
+.search-stack{display:flex; flex-direction:column; gap:8px;}
+.search-field{position:relative;}
+.search-field input{
+  width:100%; padding:13px 14px; border-radius:14px; border:1px solid rgba(255,255,255,.12);
+  background:rgba(6,14,26,.7); color:#f4f8ff; outline:none;
+}
+.search-feedback{min-height:20px; font-size:.84rem; color:#9eb2d1;}
+.filters-global{grid-template-columns: 1.6fr repeat(4, minmax(140px, 1fr));}
+.panel-nested{background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.06); box-shadow:none;}
+.compare-kpis{margin:18px 0 6px;}
+.compare-caption{display:flex; justify-content:space-between; gap:16px; align-items:center; flex-wrap:wrap; margin:8px 0 0;}
+.compare-caption .small{margin:0;}
+.anchor-soft{scroll-margin-top:90px;}
+@media (max-width: 1180px){
+  .command-grid{grid-template-columns:1fr;}
+  .filters-global{grid-template-columns:1fr 1fr;}
+}
+@media (max-width: 760px){
+  .filters-global{grid-template-columns:1fr;}
+}
+
 </style>
 <script>/**
 * plotly.js v3.0.1
@@ -4229,6 +4265,38 @@ return Plotly;
     <button class="tab" data-target="sourcesSection">Fuentes</button>
   </div>
 
+  <section class="command-center panel anchor-soft" id="commandCenter">
+    <div class="command-grid">
+      <div class="command-copy">
+        <div class="mini-title">Centro de control global</div>
+        <h3>Búsqueda transversal, filtros sincronizados y navegación rápida</h3>
+        <p>Este bloque unifica la exploración del dashboard: puedes buscar un país, departamento, provincia o distrito, sincronizar el año y el indicador principal, y volver al estado base con un solo clic.</p>
+        <div class="command-pills">
+          <span class="command-pill">Buscador único país / región / distrito</span>
+          <span class="command-pill">Indicador global sincronizado</span>
+          <span class="command-pill">Reset total del dashboard</span>
+          <span class="command-pill">Comparador 2–3 entidades</span>
+        </div>
+        <p class="small">Sugerencia: escribe al menos 3 letras y pulsa <strong>Enter</strong> para saltar directamente al territorio o país más relevante.</p>
+      </div>
+      <div class="command-copy">
+        <div class="mini-title">Aplicación rápida</div>
+        <div class="filters filters-global">
+          <div class="control control-search"><label>Buscador dinámico</label><div class="search-stack"><div class="search-field"><input id="globalSearch" list="globalSearchList" placeholder="Buscar país, departamento, provincia o distrito"></div><datalist id="globalSearchList"></datalist></div></div>
+          <div class="control"><label>Ámbito</label><select id="globalScope"><option value="active">Pestaña activa</option><option value="peru">Perú</option><option value="world">Mundo</option></select></div>
+          <div class="control"><label>Región / continente</label><select id="globalRegion"></select></div>
+          <div class="control"><label>Año</label><select id="globalYear"></select></div>
+          <div class="control"><label>Indicador / capa</label><select id="globalIndicator"></select></div>
+        </div>
+        <div class="command-actions">
+          <button class="ghost-btn" id="globalApply">Aplicar filtros globales</button>
+          <button class="ghost-btn" id="globalReset">Reset general</button>
+          <div class="search-feedback" id="globalSearchFeedback">Listo para buscar en Perú y Mundo.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="peruSection" class="section active">
     <div class="filter-card">
       <div class="filter-head">
@@ -4245,6 +4313,7 @@ return Plotly;
         <div class="control"><label>Departamento</label><select id="peruDept"></select></div>
         <div class="control"><label>Provincia</label><select id="peruProv"></select></div>
         <div class="control"><label>Distrito</label><select id="peruDist"></select></div>
+        <div class="control"><label>Capa del mapa</label><select id="peruLayer"></select></div>
       </div>
     </div>
 
@@ -4432,6 +4501,47 @@ return Plotly;
         <div class="chart-wrap"><div id="worldIncome" class="chart medium"></div></div>
       </div>
     </div>
+
+    <div class="panel comparator-panel anchor-target anchor-soft" id="comparePanel">
+      <div class="panel-head">
+        <div>
+          <h3 id="compareTitle">Comparador estratégico</h3>
+          <p class="small" id="compareSub">Benchmark sencillo entre 2–3 países o regiones con lectura instantánea y evolución temporal.</p>
+        </div>
+      </div>
+      <div class="filters">
+        <div class="control"><label>Ámbito de comparación</label><select id="compareScope"><option value="world">Países</option><option value="peru">Regiones del Perú</option></select></div>
+        <div class="control"><label>Métrica</label><select id="compareMetric"></select></div>
+        <div class="control"><label>Entidad 1</label><select id="compareA"></select></div>
+        <div class="control"><label>Entidad 2</label><select id="compareB"></select></div>
+        <div class="control"><label>Entidad 3</label><select id="compareC"></select></div>
+      </div>
+      <div class="compare-caption">
+        <p class="small">La barra compara el último valor visible del año activo; la línea muestra la trayectoria histórica de cada entidad.</p>
+        <p class="small" id="compareYearCaption">Año de referencia: 2026</p>
+      </div>
+      <div class="kpis compare-kpis" id="compareKpis"></div>
+      <div class="grid-2b tight">
+        <div class="panel panel-nested">
+          <div class="panel-head">
+            <div>
+              <h3 id="compareBarTitle">Benchmark actual</h3>
+              <p class="small" id="compareBarSub">Comparación del último valor visible.</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><div id="compareBar" class="chart medium"></div></div>
+        </div>
+        <div class="panel panel-nested">
+          <div class="panel-head">
+            <div>
+              <h3 id="compareTrendTitle">Trayectoria temporal</h3>
+              <p class="small" id="compareTrendSub">Evolución comparativa del grupo seleccionado.</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><div id="compareTrend" class="chart medium"></div></div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section id="sourcesSection" class="section">
@@ -4482,6 +4592,33 @@ const metricDefs = {
   'Gasto_militar_pct_PIB': {label:'Gasto militar (% PIB)', indicator:'Gasto militar (% PIB)', color:'#fb7185', format:'percent'},
   'Estabilidad_politica': {label:'Estabilidad política', indicator:'Estabilidad política', color:'#a855f7', format:'score'},
   'GPR_12m': {label:'GPR 12m', indicator:'GPR 12m', color:'#06b6d4', format:'score'}
+};
+
+const peruLayerDefs = {
+  'Poblacion': {
+    label:'Población total',
+    colorbar:'Población',
+    colorscale:[[0,'#102b4c'],[.22,'#174a75'],[.48,'#246ea3'],[.74,'#39a0ff'],[1,'#9fe7ff']],
+    zmid:null,
+    accessor:(row, year)=>n(row[String(year)]),
+    hover:(row, year)=>`${row.Departamento}<br>Población ${year}: ${num(n(row[String(year)]))}<br>Variación 2018–2026: ${pct(n(row.growth_pct_2018_2026))}`
+  },
+  'Crecimiento': {
+    label:'Crecimiento 2018–2026',
+    colorbar:'Variación %',
+    colorscale:[[0,'#7f1d1d'],[.18,'#ef4444'],[.5,'#f59e0b'],[.82,'#22c55e'],[1,'#49a5ff']],
+    zmid:0,
+    accessor:(row)=>n(row.growth_pct_2018_2026),
+    hover:(row)=>`${row.Departamento}<br>Variación 2018–2026: ${pct(n(row.growth_pct_2018_2026))}<br>Población 2026: ${num(n(row['2026']))}`
+  },
+  'Cobertura': {
+    label:'Cobertura territorial',
+    colorbar:'Distritos georreferenciados',
+    colorscale:[[0,'#14213d'],[.24,'#1d4ed8'],[.52,'#06b6d4'],[.78,'#22c55e'],[1,'#bef264']],
+    zmid:null,
+    accessor:(row)=>n(row.Distritos_con_coordenadas),
+    hover:(row)=>`${row.Departamento}<br>Distritos georreferenciados: ${num(n(row.Distritos_con_coordenadas))}<br>Provincias con coordenadas: ${num(n(row.Provincias_con_coordenadas))}`
+  }
 };
 
 function byId(id){ return document.getElementById(id); }
@@ -4668,6 +4805,7 @@ function renderPeru(){
   const dept = byId('peruDept').value;
   const prov = byId('peruProv').value;
   const dist = byId('peruDist').value;
+  const peruLayer = byId('peruLayer')?.value || 'Poblacion';
   const totalPeru = n(DATA.peruTotal[String(year)]);
   const deptRows = DATA.peruDept.map(d => ({...d, value:n(d[String(year)])}));
   const selectedDept = dept === 'Todos' ? null : deptRows.find(d => d.Departamento === dept) || null;
@@ -4702,6 +4840,7 @@ function renderPeru(){
   const leaderDept = sortDesc(deptRows, 'value')[0];
   const leaderProv = provinceRows.length ? sortDesc(provinceRows, 'value')[0] : null;
   const leaderDist = districtRows.length ? sortDesc(districtRows.filter(r => r.value !== null), 'value')[0] : null;
+  const peruLayerDef = peruLayerDefs[peruLayer] || peruLayerDefs.Poblacion;
 
   byId('peruKpis').innerHTML = `
     <div class="kpi"><div class="label">Población del ámbito activo</div><div class="value">${num(populationValue)}</div><div class="meta">${populationMeta}</div></div>
@@ -4710,20 +4849,24 @@ function renderPeru(){
     <div class="kpi"><div class="label">Cobertura territorial</div><div class="value">${selectedDist ? 'Geo OK' : selectedProv ? num(districtRows.length) : selectedDept ? num(provinceRows.length) : num(DATA.peruProvince.length)}</div><div class="meta">${coverageMeta}</div></div>`;
 
   byId('peruMapTitle').textContent = selectedDist ? `Mapa territorial · ${selectedDist.Distrito}` : selectedProv ? `Mapa territorial · ${selectedProv.Provincia}` : selectedDept ? `Mapa territorial · ${selectedDept.Departamento}` : 'Mapa ejecutivo del Perú';
+  byId('peruMapTitle').textContent += ` · ${peruLayerDef.label}`;
   byId('peruMapSub').textContent = selectedDist ? 'Departamento base + foco distrital con población oficial.' : selectedProv ? 'Departamento base + nube distrital de la provincia con escala poblacional.' : selectedDept ? 'Departamento base + burbujas provinciales del departamento.' : 'Mapa departamental con intensidad poblacional y lectura ejecutiva.';
+  if(peruLayer === 'Crecimiento') byId('peruMapSub').textContent = 'Capa departamental de variación acumulada 2018–2026 con drill-down territorial intacto.';
+  if(peruLayer === 'Cobertura') byId('peruMapSub').textContent = 'Capa de cobertura georreferenciada para identificar profundidad territorial utilizable.';
 
   const peruMapTraces = [{
     type:'choropleth',
     geojson: DATA.peruGeo,
     featureidkey:'properties.NOMBDEP',
     locations: deptRows.map(d => d.geo_name),
-    z: deptRows.map(d => d.value),
+    z: deptRows.map(d => peruLayerDef.accessor(d, year)),
     customdata: deptRows.map(d => ({kind:'dept', dept:d.Departamento})),
-    text: deptRows.map(d => `${d.Departamento}<br>Población ${year}: ${num(d.value)}<br>Variación 2018–2026: ${pct(d.growth_pct_2018_2026)}`),
+    text: deptRows.map(d => peruLayerDef.hover(d, year)),
     hovertemplate:'%{text}<extra></extra>',
-    colorscale:[[0,'#102b4c'],[.22,'#174a75'],[.48,'#246ea3'],[.74,'#39a0ff'],[1,'#9fe7ff']],
+    colorscale: peruLayerDef.colorscale,
+    zmid: peruLayerDef.zmid,
     marker:{line:{color:'rgba(255,255,255,.24)', width:1.2}},
-    colorbar:{title:`Población ${year}`, len:.72, thickness:12, tickfont:{color:'#dbe8fb'}, titlefont:{color:'#dbe8fb'}, outlinecolor:'rgba(255,255,255,.18)'}
+    colorbar:{title: peruLayer === 'Poblacion' ? `${peruLayerDef.colorbar} ${year}` : peruLayerDef.colorbar, len:.72, thickness:12, tickfont:{color:'#dbe8fb'}, titlefont:{color:'#dbe8fb'}, outlinecolor:'rgba(255,255,255,.18)'}
   }];
 
   if(selectedDept){
@@ -4979,6 +5122,8 @@ function renderPeru(){
   }
 
   renderPeruExtras({year, selectedDept, selectedProv, selectedDist, deptRows, provinceRows, districtRows});
+  if(byId('globalScope')) syncGlobalFromSection('peru');
+  if(byId('compareScope') && byId('compareScope').value === 'peru') renderComparator();
   setTimeout(resizeAllPlots, 80);
 }
 
@@ -5164,6 +5309,8 @@ function renderWorld(){
   }
 
   renderWorldExtras({filtered, metric, metricDef, continent, currentCountry});
+  if(byId('globalScope')) syncGlobalFromSection('world');
+  if(byId('compareScope') && byId('compareScope').value === 'world') renderComparator();
   setTimeout(resizeAllPlots, 80);
 }
 
@@ -5256,6 +5403,320 @@ function renderWorldExtras(ctx){
 }
 
 
+
+function setOptionPairs(select, pairs, selected){
+  if(!select) return;
+  select.innerHTML = pairs.map(([value, label]) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`).join('');
+  const values = pairs.map(([value]) => value);
+  select.value = values.includes(selected) ? selected : (pairs[0]?.[0] || '');
+}
+function activeSectionKey(){
+  if(byId('worldSection')?.classList.contains('active')) return 'world';
+  if(byId('sourcesSection')?.classList.contains('active')) return 'sources';
+  return 'peru';
+}
+function activateSection(target){
+  document.querySelectorAll('.tabbar .tab').forEach(btn => btn.classList.toggle('active', btn.dataset.target === target));
+  document.querySelectorAll('.section').forEach(sec => sec.classList.toggle('active', sec.id === target));
+  if(target === 'peruSection') syncGlobalFromSection('peru');
+  if(target === 'worldSection') syncGlobalFromSection('world');
+  setTimeout(resizeAllPlots, 40);
+}
+const SEARCH_ENTRIES = [
+  ...DATA.worldSnapshot.map(row => ({type:'country', label:`${row.Pais} · ${row.Continente || 'Mundo'}`, key: String(row.Pais || '').toLowerCase(), country:row.Pais, continent:row.Continente || 'Todos'})),
+  ...DATA.peruDept.map(row => ({type:'dept', label:`${row.Departamento} · Perú`, key: String(row.Departamento || '').toLowerCase(), dept:row.Departamento})),
+  ...DATA.peruProvince.map(row => ({type:'province', label:`${row.Provincia} · ${row.Departamento}`, key: `${String(row.Provincia || '').toLowerCase()} ${String(row.Departamento || '').toLowerCase()}`, dept:row.Departamento, prov:row.Provincia})),
+  ...DISTRICT_POP_ROWS.map(row => ({type:'district', label:`${row.Distrito} · ${row.Provincia}, ${row.Departamento}`, key: `${String(row.Distrito || '').toLowerCase()} ${String(row.Provincia || '').toLowerCase()} ${String(row.Departamento || '').toLowerCase()}`, dept:row.Departamento, prov:row.Provincia, dist:row.Distrito}))
+];
+function buildSearchDatalist(){
+  const datalist = byId('globalSearchList');
+  if(!datalist) return;
+  datalist.innerHTML = SEARCH_ENTRIES.slice(0, SEARCH_ENTRIES.length).map(entry => `<option value="${escapeHtml(entry.label)}"></option>`).join('');
+}
+function resolveGlobalScope(){
+  const requested = byId('globalScope')?.value || 'active';
+  if(requested === 'active') return activeSectionKey() === 'world' ? 'world' : 'peru';
+  return requested;
+}
+function updateGlobalRegionOptions(){
+  const scope = resolveGlobalScope();
+  const current = byId('globalRegion')?.value || 'Todos';
+  const pairs = scope === 'world'
+    ? [['Todos', 'Todos los continentes'], ...continentOptions.filter(v => v !== 'Todos').map(v => [v, v])]
+    : [['Todos', 'Todas las regiones del Perú'], ...deptOptions.filter(v => v !== 'Todos').map(v => [v, v])];
+  setOptionPairs(byId('globalRegion'), pairs, current);
+}
+function updateGlobalIndicatorOptions(){
+  const scope = resolveGlobalScope();
+  const current = byId('globalIndicator')?.value || 'Poblacion';
+  const pairs = scope === 'world'
+    ? Object.keys(metricDefs).map(key => [key, metricDefs[key].label])
+    : Object.keys(peruLayerDefs).map(key => [key, peruLayerDefs[key].label]);
+  setOptionPairs(byId('globalIndicator'), pairs, current);
+}
+function syncGlobalFromSection(section){
+  const globalScope = byId('globalScope');
+  if(!globalScope || globalScope.value !== 'active') return;
+  if(section === 'peru'){
+    updateGlobalRegionOptions();
+    updateGlobalIndicatorOptions();
+    if(byId('globalYear')) byId('globalYear').value = byId('peruYear')?.value || '2026';
+    if(byId('globalRegion')) byId('globalRegion').value = byId('peruDept')?.value || 'Todos';
+    if(byId('globalIndicator')) byId('globalIndicator').value = byId('peruLayer')?.value || 'Poblacion';
+  }
+  if(section === 'world'){
+    updateGlobalRegionOptions();
+    updateGlobalIndicatorOptions();
+    if(byId('globalYear')) byId('globalYear').value = byId('peruYear')?.value || '2026';
+    if(byId('globalRegion')) byId('globalRegion').value = byId('worldContinent')?.value || 'Todos';
+    if(byId('globalIndicator')) byId('globalIndicator').value = byId('worldMetric')?.value || 'Poblacion';
+  }
+}
+function applyGlobalFilters(){
+  const scope = resolveGlobalScope();
+  const region = byId('globalRegion')?.value || 'Todos';
+  const year = byId('globalYear')?.value || '2026';
+  const indicator = byId('globalIndicator')?.value || 'Poblacion';
+  if(scope === 'peru'){
+    activateSection('peruSection');
+    byId('peruYear').value = year;
+    byId('peruDept').value = deptOptions.includes(region) ? region : 'Todos';
+    updatePeruFilters('dept');
+    byId('peruProv').value = 'Todas';
+    updatePeruFilters('prov');
+    byId('peruDist').value = 'Todos';
+    if(byId('peruLayer')) byId('peruLayer').value = Object.keys(peruLayerDefs).includes(indicator) ? indicator : 'Poblacion';
+    renderPeru();
+    byId('globalSearchFeedback').textContent = `Filtros globales aplicados a Perú · ${byId('peruDept').value === 'Todos' ? 'visión nacional' : byId('peruDept').value}.`;
+  } else {
+    activateSection('worldSection');
+    byId('worldContinent').value = continentOptions.includes(region) ? region : 'Todos';
+    updateWorldCountries();
+    byId('worldCountry').value = 'Todos';
+    byId('worldMetric').value = Object.keys(metricDefs).includes(indicator) ? indicator : 'Poblacion';
+    renderWorld();
+    byId('globalSearchFeedback').textContent = `Filtros globales aplicados a Mundo · ${byId('worldContinent').value}.`;
+  }
+  renderComparator();
+}
+function resetAllFilters(){
+  activateSection('peruSection');
+  byId('peruYear').value = '2026';
+  byId('peruDept').value = 'Todos';
+  updatePeruFilters('dept');
+  byId('peruProv').value = 'Todas';
+  updatePeruFilters('prov');
+  byId('peruDist').value = 'Todos';
+  if(byId('peruLayer')) byId('peruLayer').value = 'Poblacion';
+  byId('worldMetric').value = 'Poblacion';
+  byId('worldContinent').value = 'Todos';
+  updateWorldCountries();
+  byId('worldCountry').value = 'Todos';
+  byId('worldViewMode').value = 'ranking';
+  byId('globalSearch').value = '';
+  byId('globalScope').value = 'active';
+  updateGlobalRegionOptions();
+  updateGlobalIndicatorOptions();
+  if(byId('globalYear')) byId('globalYear').value = '2026';
+  if(byId('globalRegion')) byId('globalRegion').value = 'Todos';
+  if(byId('globalIndicator')) byId('globalIndicator').value = 'Poblacion';
+  renderPeru();
+  renderWorld();
+  renderComparator();
+  byId('globalSearchFeedback').textContent = 'Dashboard reiniciado al estado base.';
+}
+function searchBestMatch(raw){
+  const query = String(raw || '').trim().toLowerCase();
+  if(query.length < 3) return null;
+  const exact = SEARCH_ENTRIES.find(entry => entry.key === query || entry.label.toLowerCase() === query);
+  if(exact) return exact;
+  return SEARCH_ENTRIES.find(entry => entry.key.includes(query) || entry.label.toLowerCase().includes(query)) || null;
+}
+function applySearchSelection(){
+  const field = byId('globalSearch');
+  const match = searchBestMatch(field?.value || '');
+  if(!match){
+    byId('globalSearchFeedback').textContent = 'Sin coincidencias exactas. Prueba con más letras o una combinación como “Lima”, “Cusco” o “Alemania”.';
+    return;
+  }
+  if(match.type === 'country'){
+    activateSection('worldSection');
+    byId('worldContinent').value = continentOptions.includes(match.continent) ? match.continent : 'Todos';
+    updateWorldCountries();
+    byId('worldCountry').value = match.country;
+    renderWorld();
+  } else if(match.type === 'dept'){
+    activateSection('peruSection');
+    byId('peruDept').value = match.dept;
+    updatePeruFilters('dept');
+    byId('peruProv').value = 'Todas';
+    updatePeruFilters('prov');
+    byId('peruDist').value = 'Todos';
+    renderPeru();
+  } else if(match.type === 'province'){
+    activateSection('peruSection');
+    byId('peruDept').value = match.dept;
+    updatePeruFilters('dept');
+    byId('peruProv').value = match.prov;
+    updatePeruFilters('prov');
+    byId('peruDist').value = 'Todos';
+    renderPeru();
+  } else if(match.type === 'district'){
+    activateSection('peruSection');
+    byId('peruDept').value = match.dept;
+    updatePeruFilters('dept');
+    byId('peruProv').value = match.prov;
+    updatePeruFilters('prov');
+    byId('peruDist').value = match.dist;
+    renderPeru();
+  }
+  byId('globalSearchFeedback').textContent = `Navegación rápida activada: ${match.label}.`;
+}
+function comparatorMetricPairs(scope){
+  if(scope === 'peru') return [['Poblacion', 'Población total']];
+  return Object.keys(metricDefs).map(key => [key, metricDefs[key].label]);
+}
+function comparatorEntityPairs(scope){
+  if(scope === 'peru') return [['', 'Selecciona una región'], ...DATA.peruDept.map(row => [row.Departamento, row.Departamento])];
+  return [['', 'Selecciona un país'], ...countryOptions.filter(v => v !== 'Todos').map(v => [v, v])];
+}
+function updateComparatorOptions(){
+  const scope = byId('compareScope')?.value || 'world';
+  const previousMetric = byId('compareMetric')?.value || 'Poblacion';
+  const previousA = byId('compareA')?.value || '';
+  const previousB = byId('compareB')?.value || '';
+  const previousC = byId('compareC')?.value || '';
+  setOptionPairs(byId('compareMetric'), comparatorMetricPairs(scope), previousMetric);
+  const entityPairs = comparatorEntityPairs(scope);
+  setOptionPairs(byId('compareA'), entityPairs, previousA);
+  setOptionPairs(byId('compareB'), entityPairs, previousB);
+  setOptionPairs(byId('compareC'), entityPairs, previousC);
+}
+function emptyComparison(message){
+  byId('compareKpis').innerHTML = `
+    <div class="kpi"><div class="label">Estado</div><div class="value">Pendiente</div><div class="meta">${message}</div></div>
+    <div class="kpi"><div class="label">Recomendación</div><div class="value">2 entidades</div><div class="meta">Selecciona al menos dos países o regiones para habilitar el benchmark.</div></div>
+    <div class="kpi"><div class="label">Lectura temporal</div><div class="value">Activa</div><div class="meta">El gráfico de líneas se generará automáticamente en cuanto haya selección suficiente.</div></div>`;
+  Plotly.react('compareBar', [{type:'scatter', x:[0], y:[0], mode:'markers', marker:{opacity:0}}], {...baseLayout(360), annotations:[{text:message, x:.5, y:.5, xref:'paper', yref:'paper', showarrow:false, font:{size:14,color:'#c9d7ee'}}], xaxis:{visible:false}, yaxis:{visible:false}}, plotCfg());
+  Plotly.react('compareTrend', [{type:'scatter', x:[0], y:[0], mode:'markers', marker:{opacity:0}}], {...baseLayout(360), annotations:[{text:'La trayectoria comparativa aparecerá aquí.', x:.5, y:.5, xref:'paper', yref:'paper', showarrow:false, font:{size:14,color:'#c9d7ee'}}], xaxis:{visible:false}, yaxis:{visible:false}}, plotCfg());
+}
+function seriesForWorldCountry(country, metric){
+  const indicator = metricDefs[metric]?.indicator || metricDefs.Poblacion.indicator;
+  const rows = DATA.worldSeries.filter(row => row.Pais === country && row.Indicador === indicator && row.Valor !== null).sort((a,b)=>a.Anio-b.Anio);
+  if(rows.length) return {x:rows.map(r=>r.Anio), y:rows.map(r=>n(r.Valor))};
+  const snapshot = DATA.worldSnapshot.find(row => row.Pais === country);
+  const fallback = n(snapshot?.[metric]);
+  return {x:[2026], y:[fallback]};
+}
+function seriesForPeruDept(dept){
+  const row = DATA.peruDept.find(item => item.Departamento === dept);
+  return {x:YEARS, y:YEARS.map(year => n(row?.[String(year)]))};
+}
+function renderComparator(){
+  if(!byId('compareScope')) return;
+  const scope = byId('compareScope').value || 'world';
+  const metric = byId('compareMetric').value || 'Poblacion';
+  const year = +(byId('globalYear')?.value || '2026');
+  byId('compareYearCaption').textContent = `Año de referencia: ${year}`;
+  const selectedNames = Array.from(new Set([byId('compareA')?.value, byId('compareB')?.value, byId('compareC')?.value].filter(Boolean)));
+  if(selectedNames.length < 2){
+    byId('compareTitle').textContent = scope === 'world' ? 'Comparador estratégico de países' : 'Comparador estratégico de regiones';
+    byId('compareSub').textContent = 'Benchmark sencillo entre 2–3 entidades con lectura inmediata del valor actual y de la serie histórica.';
+    emptyComparison('Selecciona dos o tres entidades para comparar.');
+    return;
+  }
+  const traces = [];
+  const currentRows = [];
+  selectedNames.forEach((name, idx) => {
+    const color = ['#49a5ff', '#22c55e', '#f59e0b'][idx] || '#a855f7';
+    const series = scope === 'world' ? seriesForWorldCountry(name, metric) : seriesForPeruDept(name);
+    const validPairs = series.x.map((x, i) => ({x, y: series.y[i]})).filter(p => p.y !== null && p.y !== undefined);
+    const exactPoint = validPairs.find(p => +p.x === year);
+    const latestPoint = exactPoint || validPairs[validPairs.length - 1] || {x:year, y:null};
+    currentRows.push({name, value:latestPoint.y, pointYear:latestPoint.x, color});
+    traces.push({
+      type:'scatter', mode:'lines+markers', name,
+      x: validPairs.map(p => p.x), y: validPairs.map(p => p.y),
+      line:{width:3, color}, marker:{size:7, color:'#fff', line:{color, width:2}},
+      hovertemplate:`${escapeHtml(name)}<br>Año %{x}: %{y:,}<extra></extra>`
+    });
+  });
+  const validCurrent = currentRows.filter(row => row.value !== null && row.value !== undefined);
+  if(validCurrent.length < 2){
+    emptyComparison('No hay suficiente cobertura temporal para las entidades elegidas.');
+    return;
+  }
+  const sorted = [...validCurrent].sort((a,b)=>(n(b.value)??-Infinity) - (n(a.value)??-Infinity));
+  const leader = sorted[0];
+  const laggard = sorted[sorted.length - 1];
+  const gap = (n(leader.value) !== null && n(laggard.value) !== null) ? n(leader.value) - n(laggard.value) : null;
+  const metricLabel = scope === 'world' ? metricDefs[metric].label : 'Población total';
+  byId('compareTitle').textContent = scope === 'world' ? 'Comparador estratégico de países' : 'Comparador estratégico de regiones del Perú';
+  byId('compareSub').textContent = scope === 'world'
+    ? `Benchmark entre ${selectedNames.length} países usando ${metricLabel}.`
+    : `Benchmark entre ${selectedNames.length} regiones del Perú usando ${metricLabel}.`;
+  byId('compareBarTitle').textContent = `Benchmark actual · ${metricLabel}`;
+  byId('compareBarSub').textContent = `Valor de referencia usado: ${year} si existe; en su defecto, último año disponible por entidad.`;
+  byId('compareTrendTitle').textContent = `Evolución comparativa · ${metricLabel}`;
+  byId('compareTrendSub').textContent = scope === 'world' ? 'Serie histórica por país a partir de la base mundial integrada.' : 'Serie oficial departamental 2018–2026.';
+  byId('compareKpis').innerHTML = `
+    <div class="kpi"><div class="label">Entidad líder</div><div class="value">${safeText(leader?.name)}</div><div class="meta">${scope === 'world' ? formatMetric(metric, leader?.value) : num(leader?.value)} en ${leader?.pointYear}.</div></div>
+    <div class="kpi"><div class="label">Brecha líder vs rezagado</div><div class="value">${scope === 'world' ? formatMetric(metric, gap) : num(gap)}</div><div class="meta">Comparación frente a ${safeText(laggard?.name)}.</div></div>
+    <div class="kpi"><div class="label">Entidades comparadas</div><div class="value">${num(validCurrent.length)}</div><div class="meta">${selectedNames.join(' · ')}</div></div>`;
+  Plotly.react('compareBar', [{
+    type:'bar', orientation:'h',
+    x:sorted.slice().reverse().map(row => row.value),
+    y:sorted.slice().reverse().map(row => row.name),
+    text:sorted.slice().reverse().map(row => scope === 'world' ? formatMetric(metric, row.value) : num(row.value)),
+    textposition:'auto', insidetextanchor:'end', constraintext:'both', cliponaxis:true,
+    marker:{color:sorted.slice().reverse().map(row => row.color), line:{color:'rgba(255,255,255,.18)', width:1}},
+    hovertemplate:'%{y}: %{text}<extra></extra>'
+  }], {
+    ...baseLayout(360),
+    margin:{l:160,r:44,t:16,b:40},
+    xaxis:{...executiveAxis(metricLabel), tickformat:'~s'},
+    yaxis:{automargin:true, gridcolor:'rgba(255,255,255,0)'},
+    annotations:[{text:`Líder: <b>${safeText(leader?.name)}</b>`, x:1, y:1.1, xref:'paper', yref:'paper', xanchor:'right', showarrow:false, font:{size:12,color:'#9eb2d1'}}]
+  }, plotCfg());
+  Plotly.react('compareTrend', traces, {
+    ...baseLayout(360),
+    xaxis:{tickmode:'linear', gridcolor:'rgba(255,255,255,.08)'},
+    yaxis:{...executiveAxis(metricLabel), tickformat:'~s'},
+    legend:{orientation:'h', y:1.15, x:0, font:{color:'#dbe8fb'}},
+    annotations:[{text:`Referencia actual: <b>${year}</b>`, x:1, y:1.12, xref:'paper', yref:'paper', xanchor:'right', showarrow:false, font:{size:12,color:'#a8bad6'}}]
+  }, plotCfg());
+}
+function initCommandCenter(){
+  setSimpleOptions(byId('globalYear'), YEARS.map(String), '2026');
+  buildSearchDatalist();
+  updateGlobalRegionOptions();
+  updateGlobalIndicatorOptions();
+  syncGlobalFromSection('peru');
+  byId('globalScope').addEventListener('change', () => { updateGlobalRegionOptions(); updateGlobalIndicatorOptions(); syncGlobalFromSection(resolveGlobalScope()); });
+  byId('globalRegion').addEventListener('change', applyGlobalFilters);
+  byId('globalIndicator').addEventListener('change', applyGlobalFilters);
+  byId('globalYear').addEventListener('change', () => { applyGlobalFilters(); renderComparator(); });
+  byId('globalApply').addEventListener('click', applyGlobalFilters);
+  byId('globalReset').addEventListener('click', resetAllFilters);
+  byId('globalSearch').addEventListener('keydown', ev => { if(ev.key === 'Enter'){ ev.preventDefault(); applySearchSelection(); } });
+  byId('globalSearch').addEventListener('change', applySearchSelection);
+  document.querySelectorAll('.tabbar .tab').forEach(btn => btn.addEventListener('click', () => {
+    setTimeout(() => {
+      updateGlobalRegionOptions();
+      updateGlobalIndicatorOptions();
+      if(activeSectionKey() === 'peru') syncGlobalFromSection('peru');
+      if(activeSectionKey() === 'world') syncGlobalFromSection('world');
+    }, 20);
+  }));
+}
+function initComparator(){
+  updateComparatorOptions();
+  ['compareScope','compareMetric','compareA','compareB','compareC'].forEach(id => byId(id).addEventListener('change', () => {
+    if(id === 'compareScope') updateComparatorOptions();
+    renderComparator();
+  }));
+}
+
 function renderSources(){
   byId('sourcesList').innerHTML = DATA.sources.map(s => `<li><strong>${escapeHtml(s.Fuente)}</strong>: <a href="${escapeHtml(s.URL)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.URL)}</a></li>`).join('');
 }
@@ -5275,6 +5736,7 @@ function init(){
   activateTabs();
   initHero();
   setSimpleOptions(byId('peruYear'), YEARS.map(String), '2026');
+  setOptionPairs(byId('peruLayer'), Object.keys(peruLayerDefs).map(key => [key, peruLayerDefs[key].label]), 'Poblacion');
   setSimpleOptions(byId('peruDept'), deptOptions, 'Todos');
   updatePeruFilters('dept');
   setMetricOptions(byId('worldMetric'), 'Poblacion');
@@ -5286,6 +5748,7 @@ function init(){
   byId('peruDept').addEventListener('change', () => { updatePeruFilters('dept'); renderPeru(); });
   byId('peruProv').addEventListener('change', () => { updatePeruFilters('prov'); renderPeru(); });
   byId('peruDist').addEventListener('change', renderPeru);
+  byId('peruLayer').addEventListener('change', renderPeru);
   byId('peruReset').addEventListener('click', () => {
     byId('peruYear').value = '2026';
     byId('peruDept').value = 'Todos';
@@ -5293,6 +5756,7 @@ function init(){
     byId('peruProv').value = 'Todas';
     updatePeruFilters('prov');
     byId('peruDist').value = 'Todos';
+    byId('peruLayer').value = 'Poblacion';
     renderPeru();
   });
 
@@ -5309,8 +5773,11 @@ function init(){
     renderWorld();
   });
 
+  initCommandCenter();
+  initComparator();
   renderPeru();
   renderWorld();
+  renderComparator();
   renderSources();
 }
 
