@@ -4269,18 +4269,18 @@ return Plotly;
     <div class="command-grid">
       <div class="command-copy">
         <div class="mini-title">Centro de control global</div>
-        <h3>Búsqueda transversal, filtros sincronizados y navegación rápida</h3>
-        <p>Este bloque unifica la exploración del dashboard: puedes buscar un país, departamento, provincia o distrito, sincronizar el año y el indicador principal, y volver al estado base con un solo clic.</p>
+        <h3>Búsqueda y filtros globales</h3>
+        <p>Busca un territorio, sincroniza año e indicador y restablece el tablero en un solo bloque.</p>
         <div class="command-pills">
-          <span class="command-pill">Buscador único país / región / distrito</span>
-          <span class="command-pill">Indicador global sincronizado</span>
-          <span class="command-pill">Reset total del dashboard</span>
-          <span class="command-pill">Comparador 2–3 entidades</span>
+          <span class="command-pill">Buscador único</span>
+          <span class="command-pill">Indicador sincronizado</span>
+          <span class="command-pill">Reset total</span>
+          <span class="command-pill">Comparador rápido</span>
         </div>
-        <p class="small">Sugerencia: escribe al menos 3 letras y pulsa <strong>Enter</strong> para saltar directamente al territorio o país más relevante.</p>
+        <p class="small">Escribe 3 letras y pulsa <strong>Enter</strong>.</p>
       </div>
       <div class="command-copy">
-        <div class="mini-title">Aplicación rápida</div>
+        <div class="mini-title">Filtros rápidos</div>
         <div class="filters filters-global">
           <div class="control control-search"><label>Buscador dinámico</label><div class="search-stack"><div class="search-field"><input id="globalSearch" list="globalSearchList" placeholder="Buscar país, departamento, provincia o distrito"></div><datalist id="globalSearchList"></datalist></div></div>
           <div class="control"><label>Ámbito</label><select id="globalScope"><option value="active">Pestaña activa</option><option value="peru">Perú</option><option value="world">Mundo</option></select></div>
@@ -4289,9 +4289,9 @@ return Plotly;
           <div class="control"><label>Indicador / capa</label><select id="globalIndicator"></select></div>
         </div>
         <div class="command-actions">
-          <button class="ghost-btn" id="globalApply">Aplicar filtros globales</button>
+          <button class="ghost-btn" id="globalApply">Aplicar filtros</button>
           <button class="ghost-btn" id="globalReset">Reset general</button>
-          <div class="search-feedback" id="globalSearchFeedback">Listo para buscar en Perú y Mundo.</div>
+          <div class="search-feedback" id="globalSearchFeedback">Listo para buscar.</div>
         </div>
       </div>
     </div>
@@ -5781,7 +5781,1161 @@ function init(){
   renderSources();
 }
 
-init();
+window.__dashboardBaseInit = init;
 </script>
+
+<style id="professional-dashboard-upgrade">
+:root{
+  --surface-0:#07111f;
+  --surface-1:rgba(10,18,32,.96);
+  --surface-2:rgba(13,23,41,.92);
+  --surface-3:rgba(18,31,56,.90);
+  --border-soft:rgba(255,255,255,.08);
+  --border-strong:rgba(123,185,255,.22);
+  --text-soft:#c8d7ef;
+  --glow:0 24px 80px rgba(0,0,0,.28);
+  --sidebar-width:310px;
+}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(73,165,255,.16), transparent 26%),
+    radial-gradient(circle at 88% 12%, rgba(34,197,94,.08), transparent 18%),
+    radial-gradient(circle at 50% 100%, rgba(139,92,246,.12), transparent 28%),
+    linear-gradient(180deg, #050d18 0%, #081221 52%, #091425 100%);
+}
+.hero{
+  padding:32px 26px 22px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.hero-grid{max-width:1680px; gap:18px;}
+.shell{max-width:1680px; padding:22px 22px 40px;}
+.dashboard-workspace{
+  display:grid;
+  grid-template-columns:minmax(280px,var(--sidebar-width)) minmax(0,1fr);
+  gap:22px;
+  align-items:start;
+}
+.dashboard-sidebar{
+  position:sticky;
+  top:18px;
+  display:grid;
+  gap:16px;
+  align-self:start;
+  max-height:calc(100vh - 36px);
+  overflow:auto;
+  padding:18px;
+  background:linear-gradient(180deg, rgba(8,15,28,.98), rgba(10,18,33,.96));
+  border:1px solid var(--border-soft);
+  border-radius:24px;
+  box-shadow:var(--glow);
+}
+.dashboard-main{
+  min-width:0;
+  display:grid;
+  gap:18px;
+}
+.sidebar-block{
+  padding:16px;
+  border-radius:20px;
+  border:1px solid var(--border-soft);
+  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+}
+.sidebar-brand{
+  background:
+    radial-gradient(circle at top right, rgba(73,165,255,.18), transparent 34%),
+    linear-gradient(180deg, rgba(73,165,255,.12), rgba(255,255,255,.03));
+}
+.sidebar-eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 11px;
+  border-radius:999px;
+  border:1px solid rgba(73,165,255,.24);
+  background:rgba(73,165,255,.10);
+  color:#d8eaff;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.sidebar-brand h2,.dashboard-topbar h2{margin:12px 0 8px; font-size:clamp(24px,2vw,30px); letter-spacing:-.03em;}
+.sidebar-brand p,.sidebar-note,.sidebar-status-copy{margin:0; color:var(--text-soft); line-height:1.65; font-size:13px;}
+.sidebar-title{
+  font-size:12px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:#bad0f1;
+  margin-bottom:12px;
+}
+.tabbar{
+  display:grid;
+  gap:10px;
+  position:static;
+  padding:0;
+  margin:0;
+  background:transparent;
+}
+.tab{
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:13px 14px;
+  border-radius:16px;
+  background:rgba(255,255,255,.035);
+}
+.tab::after{
+  content:'›';
+  font-size:18px;
+  opacity:.5;
+}
+.tab.active{
+  background:linear-gradient(180deg, rgba(73,165,255,.22), rgba(73,165,255,.09));
+  border-color:rgba(73,165,255,.35);
+  box-shadow:0 12px 30px rgba(73,165,255,.12);
+}
+.sidebar-links,.sidebar-metrics{display:grid; gap:10px;}
+.sidebar-link,
+.context-link{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+  color:#e7f0ff;
+  padding:12px 14px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.07);
+  background:rgba(255,255,255,.03);
+  transition:.18s ease;
+  font-size:13px;
+}
+.sidebar-link:hover,.context-link:hover{transform:translateY(-1px); border-color:rgba(73,165,255,.28); background:rgba(73,165,255,.10);}
+.sidebar-link span:last-child,.context-link span:last-child{opacity:.55;}
+.sidebar-metric-grid{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0,1fr));
+  gap:10px;
+}
+.sidebar-metric{
+  padding:12px 12px 10px;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.06);
+  background:rgba(255,255,255,.03);
+}
+.sidebar-metric .label{font-size:11px; color:#a9bdd9; text-transform:uppercase; letter-spacing:.1em;}
+.sidebar-metric .value{margin-top:8px; font-size:22px; font-weight:900; letter-spacing:-.03em;}
+.sidebar-status-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+  border-radius:999px;
+  background:rgba(34,197,94,.12);
+  border:1px solid rgba(34,197,94,.24);
+  color:#d6ffe6;
+  font-size:12px;
+  font-weight:800;
+  margin-bottom:10px;
+}
+.dashboard-topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:18px;
+  padding:18px 20px;
+  background:linear-gradient(180deg, rgba(12,22,38,.92), rgba(10,18,32,.86));
+}
+.dashboard-topbar p{margin:0; color:var(--text-soft); line-height:1.7; max-width:900px;}
+.dashboard-topbar-actions{display:flex; gap:10px; flex-wrap:wrap;}
+.executive-band,
+.command-center,
+.filter-card,
+.panel,
+.kpi,
+.note-card,
+.legend-card,
+.sidebar-block{
+  box-shadow:var(--glow);
+}
+.command-center{
+  position:relative;
+  top:auto;
+  z-index:2;
+  margin:0 0 10px;
+  padding:16px 18px;
+  border-color:rgba(73,165,255,.14);
+  background:linear-gradient(180deg, rgba(10,20,36,.96), rgba(8,16,30,.94));
+}
+.command-grid{
+  display:grid;
+  grid-template-columns:minmax(280px,.9fr) minmax(620px,1.6fr);
+  gap:14px;
+  align-items:end;
+}
+.command-copy h3{margin:0 0 6px; font-size:1rem;}
+.command-copy p{font-size:.9rem; line-height:1.45;}
+.command-copy .small{margin-top:8px;}
+.command-pills{gap:6px; margin-top:10px;}
+.command-pill{padding:6px 10px; font-size:.74rem;}
+.filters-global{
+  display:grid;
+  grid-template-columns:minmax(250px,1.8fr) repeat(4, minmax(120px, 1fr));
+  gap:10px;
+  align-items:end;
+}
+.filters-global .control{min-width:0;}
+.filters-global .control label{white-space:nowrap;}
+.command-actions{
+  display:grid;
+  grid-template-columns:auto auto minmax(180px,1fr);
+  gap:10px;
+  align-items:center;
+  margin-top:12px;
+}
+.search-feedback{min-height:auto; margin:0; font-size:.8rem;}
+@media (max-width: 1380px){
+  .command-grid{grid-template-columns:1fr;}
+  .filters-global{grid-template-columns:repeat(3, minmax(0,1fr));}
+  .command-actions{grid-template-columns:repeat(3, minmax(0,1fr));}
+}
+@media (max-width: 980px){
+  .filters-global{grid-template-columns:repeat(2, minmax(0,1fr));}
+  .command-actions{grid-template-columns:1fr;}
+}
+@media (max-width: 640px){
+  .filters-global{grid-template-columns:1fr;}
+}
+.filter-card,.panel,.kpi,.note-card,.legend-card{
+  border:1px solid rgba(255,255,255,.07);
+  background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018));
+}
+.section.active{display:grid; gap:20px;}
+.filter-card{padding:22px 20px 12px;}
+.kpis{gap:16px;}
+.kpi .value{font-size:clamp(26px,2.4vw,38px);}
+.grid-2,.grid-2b,.note-grid,.executive-band{gap:18px;}
+.subnav{
+  position:sticky;
+  top:138px;
+  z-index:6;
+  padding:8px 0 2px;
+  margin:0;
+  background:linear-gradient(180deg, rgba(7,17,31,.92), rgba(7,17,31,.35), transparent);
+}
+.subnav a{background:rgba(255,255,255,.035);}
+.chart-wrap{
+  border:1px solid rgba(255,255,255,.06);
+  background:rgba(3,8,15,.16);
+}
+.chart,.chart.medium,.chart.small{min-height:320px;}
+.tablewrap{background:rgba(5,10,18,.28);}
+.footer{padding-bottom:14px;}
+body[data-active-section="peruSection"] .context-world,
+body[data-active-section="worldSection"] .context-peru,
+body[data-active-section="sourcesSection"] .context-data{
+  opacity:.52;
+}
+@media (max-width: 1240px){
+  .dashboard-workspace{grid-template-columns:1fr;}
+  .dashboard-sidebar{position:relative; top:auto; max-height:none;}
+  .command-center,.subnav{position:relative; top:auto;}
+  .tabbar{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media (max-width: 900px){
+  .shell{padding:16px 14px 30px;}
+  .dashboard-topbar{padding:16px; flex-direction:column;}
+  .sidebar-metric-grid,.tabbar{grid-template-columns:1fr;}
+  .command-grid,.hero-grid,.executive-band,.grid-2,.grid-2b,.note-grid,.filters,.filters-global,.kpis{grid-template-columns:1fr !important;}
+  .tab{padding:12px 13px;}
+}
+</style>
+
+
+<script id="professional-dashboard-upgrade-script">
+(function(){
+  const byId = id => document.getElementById(id);
+  const body = document.body;
+  const idle = cb => (window.requestIdleCallback ? window.requestIdleCallback(cb, {timeout: 500}) : setTimeout(cb, 80));
+  const debounce = (fn, wait=120) => {
+    let t = null;
+    return function(){
+      const ctx = this, args = arguments;
+      clearTimeout(t);
+      t = setTimeout(() => fn.apply(ctx, args), wait);
+    };
+  };
+
+  const baseInit = window.__dashboardBaseInit;
+  const originalPlotCfg = window.plotCfg;
+  const originalResizeAllPlots = window.resizeAllPlots;
+  const originalRenderPeru = window.renderPeru;
+  const originalRenderWorld = window.renderWorld;
+  const originalRenderComparator = window.renderComparator;
+  const originalActivateSection = window.activateSection;
+
+  let renderState = { peru:false, world:false, compare:false };
+  let pendingState = { world:false, compare:false };
+
+  if(typeof originalPlotCfg === 'function'){
+    window.plotCfg = function(){
+      const cfg = originalPlotCfg.apply(this, arguments) || {};
+      const removed = new Set([...(cfg.modeBarButtonsToRemove || []), 'lasso2d', 'select2d', 'toggleSpikelines', 'autoScale2d']);
+      return Object.assign({}, cfg, {
+        responsive: true,
+        displaylogo: false,
+        scrollZoom: false,
+        modeBarButtonsToRemove: Array.from(removed)
+      });
+    };
+  }
+
+  window.resizeAllPlots = debounce(function(){
+    document.querySelectorAll('.js-plotly-plot').forEach(el => {
+      if(el.offsetParent === null) return;
+      try{ Plotly.Plots.resize(el); }catch(_err){}
+    });
+    if(typeof originalResizeAllPlots === 'function'){
+      try{ originalResizeAllPlots(); }catch(_err){}
+    }
+  }, 140);
+
+  window.renderPeru = function(){
+    renderState.peru = true;
+    return originalRenderPeru.apply(this, arguments);
+  };
+
+  window.renderWorld = function(force){
+    const visible = !!byId('worldSection') && byId('worldSection').classList.contains('active');
+    if(!force && !visible){
+      pendingState.world = true;
+      return;
+    }
+    pendingState.world = false;
+    renderState.world = true;
+    return originalRenderWorld.apply(this, arguments);
+  };
+
+  window.renderComparator = function(force){
+    const visible = !!byId('worldSection') && byId('worldSection').classList.contains('active');
+    if(!force && !visible){
+      pendingState.compare = true;
+      return;
+    }
+    pendingState.compare = false;
+    renderState.compare = true;
+    return originalRenderComparator.apply(this, arguments);
+  };
+
+  window.activateSection = function(target){
+    const result = originalActivateSection.apply(this, arguments);
+    syncDashboardState(target);
+    scheduleDeferredRenders(target);
+    return result;
+  };
+
+  function scheduleDeferredRenders(target){
+    if(target === 'peruSection' && !renderState.peru){
+      idle(() => window.renderPeru(true));
+    }
+    if(target === 'worldSection'){
+      if(!renderState.world || pendingState.world) idle(() => window.renderWorld(true));
+      if(!renderState.compare || pendingState.compare) idle(() => window.renderComparator(true));
+    }
+  }
+
+  function safeText(el){
+    return (el?.textContent || '').trim() || '—';
+  }
+
+  function buildSidebar(){
+    const shell = document.querySelector('main.shell');
+    const executiveBand = shell?.querySelector('.executive-band');
+    const tabbar = shell?.querySelector('.tabbar');
+    const commandCenter = byId('commandCenter');
+    const peru = byId('peruSection');
+    const world = byId('worldSection');
+    const sources = byId('sourcesSection');
+    if(!shell || !tabbar || !peru || !world || !sources || shell.querySelector('.dashboard-workspace')) return;
+
+    const workspace = document.createElement('div');
+    workspace.className = 'dashboard-workspace';
+    const sidebar = document.createElement('aside');
+    sidebar.className = 'dashboard-sidebar';
+    const main = document.createElement('div');
+    main.className = 'dashboard-main';
+
+    const topbar = document.createElement('section');
+    topbar.className = 'dashboard-topbar panel';
+    topbar.innerHTML = `
+      <div>
+        <div class="sidebar-eyebrow">Dashboard profesional</div>
+        <h2>Centro analítico Perú · Mundo</h2>
+        <p>Interfaz reorganizada para lectura ejecutiva, foco visual y navegación más rápida entre Perú, Mundo, comparador y fuentes.</p>
+      </div>
+      <div class="dashboard-topbar-actions">
+        <a class="ghost-btn" href="#commandCenter">Filtros globales</a>
+        <a class="ghost-btn" href="#comparePanel">Comparador</a>
+        <button class="primary-btn" id="dashboardResetMirror" type="button">Reset general</button>
+      </div>
+    `;
+
+    const brand = document.createElement('section');
+    brand.className = 'sidebar-block sidebar-brand';
+    brand.innerHTML = `
+      <div class="sidebar-eyebrow">Mapa geopolítico</div>
+      <h2>Workspace de decisión</h2>
+      <p>Un único panel para explorar estructura territorial del Perú, benchmark mundial y comparación estratégica, manteniendo el archivo autocontenido.</p>
+    `;
+
+    const nav = document.createElement('section');
+    nav.className = 'sidebar-block';
+    nav.innerHTML = `<div class="sidebar-title">Navegación principal</div>`;
+    nav.appendChild(tabbar);
+
+    const status = document.createElement('section');
+    status.className = 'sidebar-block';
+    status.innerHTML = `
+      <div class="sidebar-title">Estado actual</div>
+      <div class="sidebar-status-pill" id="sidebarActiveSection">Perú activo</div>
+      <p class="sidebar-status-copy" id="sidebarStatusCopy">Vista inicial optimizada para análisis territorial del Perú.</p>
+    `;
+
+    const metrics = document.createElement('section');
+    metrics.className = 'sidebar-block';
+    metrics.innerHTML = `
+      <div class="sidebar-title">Cobertura rápida</div>
+      <div class="sidebar-metric-grid">
+        <div class="sidebar-metric"><div class="label">Departamentos</div><div class="value" id="sideDeptCount">—</div></div>
+        <div class="sidebar-metric"><div class="label">Provincias</div><div class="value" id="sideProvCount">—</div></div>
+        <div class="sidebar-metric"><div class="label">Distritos</div><div class="value" id="sideDistCount">—</div></div>
+        <div class="sidebar-metric"><div class="label">Países</div><div class="value" id="sideWorldCount">—</div></div>
+      </div>
+      <p class="sidebar-note" style="margin-top:12px;">Las cifras se sincronizan con los indicadores del hero para evitar duplicidades y mejorar la lectura lateral.</p>
+    `;
+
+    const links = document.createElement('section');
+    links.className = 'sidebar-block';
+    links.innerHTML = `
+      <div class="sidebar-title">Atajos contextuales</div>
+      <div class="sidebar-links" id="sidebarContextLinks"></div>
+    `;
+
+    const utility = document.createElement('section');
+    utility.className = 'sidebar-block';
+    utility.innerHTML = `
+      <div class="sidebar-title">Acciones rápidas</div>
+      <div class="sidebar-links">
+        <a class="sidebar-link context-data" href="#commandCenter"><span>Centro de control global</span><span>↗</span></a>
+        <a class="sidebar-link context-world" href="#comparePanel"><span>Ir al comparador</span><span>↗</span></a>
+        <a class="sidebar-link context-peru" href="#peruTableZone"><span>Detalle ejecutivo Perú</span><span>↗</span></a>
+        <a class="sidebar-link context-world" href="#worldStructureGrid"><span>Evolución mundial</span><span>↗</span></a>
+      </div>
+    `;
+
+    sidebar.append(brand, nav, status, metrics, links, utility);
+    main.append(topbar);
+    if(executiveBand) main.append(executiveBand);
+    if(commandCenter) main.append(commandCenter);
+    main.append(peru, world, sources);
+
+    shell.innerHTML = '';
+    workspace.append(sidebar, main);
+    shell.append(workspace);
+
+    byId('dashboardResetMirror')?.addEventListener('click', () => byId('globalReset')?.click());
+  }
+
+  function fillSidebarMetrics(){
+    const mapping = [
+      ['heroDeptCount', 'sideDeptCount'],
+      ['heroProvCount', 'sideProvCount'],
+      ['heroDistCount', 'sideDistCount'],
+      ['heroWorldCount', 'sideWorldCount']
+    ];
+    mapping.forEach(([source, target]) => {
+      const sourceNode = byId(source);
+      const targetNode = byId(target);
+      if(sourceNode && targetNode) targetNode.textContent = safeText(sourceNode);
+    });
+  }
+
+  function contextLinksFor(sectionId){
+    if(sectionId === 'peruSection'){
+      return [
+        ['#peruKpis', 'KPIs territoriales'],
+        ['#peruVisionGrid', 'Mapa y ranking'],
+        ['#peruStructureGrid', 'Evolución y composición'],
+        ['#peruInsightGrid', 'Insights'],
+        ['#peruTableZone', 'Detalle ejecutivo']
+      ];
+    }
+    if(sectionId === 'worldSection'){
+      return [
+        ['#worldKpis', 'KPIs globales'],
+        ['#worldVisionGrid', 'Mapa y ranking mundial'],
+        ['#worldStructureGrid', 'Serie histórica'],
+        ['#worldInsightGrid', 'Composición geográfica'],
+        ['#comparePanel', 'Comparador estratégico']
+      ];
+    }
+    return [
+      ['#sourcesSection', 'Fuentes preservadas'],
+      ['#commandCenter', 'Volver al centro de control'],
+      ['#peruSection', 'Explorar Perú'],
+      ['#worldSection', 'Explorar Mundo']
+    ];
+  }
+
+  function syncDashboardState(target){
+    const active = target || document.querySelector('.section.active')?.id || 'peruSection';
+    body.dataset.activeSection = active;
+
+    const labels = {
+      peruSection: ['Perú activo', 'Vista territorial enfocada en departamentos, provincias y distritos con drill-down jerárquico.'],
+      worldSection: ['Mundo activo', 'Benchmark global preparado para comparar países, métricas y evolución histórica.'],
+      sourcesSection: ['Fuentes activas', 'Listado de referencias y trazabilidad del dashboard autocontenido.']
+    };
+    const [title, text] = labels[active] || labels.peruSection;
+    if(byId('sidebarActiveSection')) byId('sidebarActiveSection').textContent = title;
+    if(byId('sidebarStatusCopy')) byId('sidebarStatusCopy').textContent = text;
+
+    const contextHost = byId('sidebarContextLinks');
+    if(contextHost){
+      contextHost.innerHTML = contextLinksFor(active).map(([href, label]) => `
+        <a class="context-link" href="${href}"><span>${label}</span><span>↗</span></a>
+      `).join('');
+      contextHost.querySelectorAll('a[href="#peruSection"], a[href="#worldSection"], a[href="#sourcesSection"]').forEach(link => {
+        link.addEventListener('click', ev => {
+          ev.preventDefault();
+          const targetId = link.getAttribute('href').slice(1);
+          window.activateSection(targetId);
+          window.scrollTo({top: 0, behavior: 'smooth'});
+        });
+      });
+    }
+
+    document.querySelectorAll('.tabbar .tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.target === active);
+    });
+  }
+
+  function attachExtraInteractions(){
+    document.querySelectorAll('.tabbar .tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.target;
+        setTimeout(() => {
+          syncDashboardState(target);
+          scheduleDeferredRenders(target);
+        }, 30);
+      });
+    });
+
+    window.addEventListener('resize', () => window.resizeAllPlots(), {passive:true});
+
+    document.querySelectorAll('a[href="#comparePanel"]').forEach(link => {
+      link.addEventListener('click', ev => {
+        if(!byId('worldSection')?.classList.contains('active')){
+          ev.preventDefault();
+          window.activateSection('worldSection');
+          setTimeout(() => byId('comparePanel')?.scrollIntoView({behavior:'smooth', block:'start'}), 120);
+        }
+      });
+    });
+  }
+
+  if(typeof baseInit === 'function') baseInit();
+  buildSidebar();
+  fillSidebarMetrics();
+  attachExtraInteractions();
+  syncDashboardState(document.querySelector('.section.active')?.id || 'peruSection');
+  scheduleDeferredRenders(document.querySelector('.section.active')?.id || 'peruSection');
+})();
+</script>
+
+
+<style id="dashboard-pro-performance-style">
+.dashboard-badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.dashboard-badge{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:#dce9fb;font-size:12px;line-height:1}
+.dashboard-badge strong{color:#fff}
+.peru-table-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px 0}
+.peru-table-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.peru-table-tools input{min-width:min(280px,100%);padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045);color:#eef4ff;outline:none}
+.peru-table-tools input:focus{border-color:rgba(73,165,255,.45);box-shadow:0 0 0 3px rgba(73,165,255,.12)}
+.table-toolbar-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:#c7d6ec;font-size:12px}
+.table-meta-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:rgba(73,165,255,.08);border:1px solid rgba(73,165,255,.16)}
+.tablewrap .datatable thead th{position:sticky;top:0;z-index:1;background:#0c1729}
+.toolbar-btn{appearance:none;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.045);color:#eef4ff;padding:10px 12px;border-radius:12px;font-weight:600;cursor:pointer;transition:.18s ease}
+.toolbar-btn:hover{transform:translateY(-1px);border-color:rgba(73,165,255,.32);background:rgba(73,165,255,.11)}
+.toolbar-btn.primary{background:linear-gradient(180deg, rgba(73,165,255,.22), rgba(73,165,255,.12));border-color:rgba(73,165,255,.28)}
+.dashboard-toast{position:fixed;right:18px;bottom:18px;z-index:50;padding:12px 14px;border-radius:14px;background:rgba(9,18,33,.96);border:1px solid rgba(73,165,255,.24);color:#eef4ff;box-shadow:0 18px 40px rgba(0,0,0,.28);opacity:0;transform:translateY(8px);pointer-events:none;transition:all .22s ease}
+.dashboard-toast.show{opacity:1;transform:translateY(0)}
+.chart-wrap.is-idle{position:relative}
+.chart-wrap.is-idle::after{content:'Render inteligente activado';position:absolute;right:12px;top:12px;padding:6px 8px;border-radius:999px;background:rgba(7,17,31,.82);border:1px solid rgba(255,255,255,.08);font-size:11px;color:#d9e7fb;pointer-events:none}
+@media (max-width:900px){
+  .peru-table-toolbar{padding:14px 14px 0}
+  .peru-table-tools{width:100%}
+  .peru-table-tools input{width:100%;min-width:0}
+}
+</style>
+<script id="dashboard-pro-performance-script">
+(function(){
+  const $ = id => document.getElementById(id);
+  const storageKey = 'dashboard_geopolitico_pro_state_v3';
+  const rafQueue = {};
+  const signatures = { peru:null, world:null, compare:null };
+  let restoreDone = false;
+  let filterTableHandler = null;
+  let saveTimer = null;
+  let toastTimer = null;
+
+  function debounce(fn, wait){
+    let t = null;
+    return function(){
+      const ctx = this, args = arguments;
+      clearTimeout(t);
+      t = setTimeout(() => fn.apply(ctx, args), wait);
+    };
+  }
+
+  function schedule(key, job){
+    cancelAnimationFrame(rafQueue[key] || 0);
+    rafQueue[key] = requestAnimationFrame(job);
+  }
+
+  function activeSection(){
+    return document.querySelector('.section.active')?.id || 'peruSection';
+  }
+
+  function safeValue(id, fallback=''){
+    const el = $(id);
+    return el ? el.value : fallback;
+  }
+
+  function peruSignature(){
+    return JSON.stringify({
+      y: safeValue('peruYear','2026'),
+      d: safeValue('peruDept','Todos'),
+      p: safeValue('peruProv','Todas'),
+      di: safeValue('peruDist','Todos'),
+      l: safeValue('peruLayer','Poblacion')
+    });
+  }
+
+  function worldSignature(){
+    return JSON.stringify({
+      m: safeValue('worldMetric','Poblacion'),
+      c: safeValue('worldContinent','Todos'),
+      p: safeValue('worldCountry','Todos'),
+      v: safeValue('worldViewMode','ranking')
+    });
+  }
+
+  function compareSignature(){
+    return JSON.stringify({
+      s: safeValue('compareScope','world'),
+      m: safeValue('compareMetric','Poblacion'),
+      a: safeValue('compareA',''),
+      b: safeValue('compareB',''),
+      c: safeValue('compareC',''),
+      y: safeValue('globalYear','2026')
+    });
+  }
+
+  function collectState(){
+    return {
+      section: activeSection(),
+      peruYear: safeValue('peruYear','2026'),
+      peruDept: safeValue('peruDept','Todos'),
+      peruProv: safeValue('peruProv','Todas'),
+      peruDist: safeValue('peruDist','Todos'),
+      peruLayer: safeValue('peruLayer','Poblacion'),
+      worldMetric: safeValue('worldMetric','Poblacion'),
+      worldContinent: safeValue('worldContinent','Todos'),
+      worldCountry: safeValue('worldCountry','Todos'),
+      worldViewMode: safeValue('worldViewMode','ranking'),
+      globalScope: safeValue('globalScope','active'),
+      globalYear: safeValue('globalYear','2026'),
+      globalRegion: safeValue('globalRegion','Todos'),
+      globalIndicator: safeValue('globalIndicator','Poblacion'),
+      compareScope: safeValue('compareScope','world'),
+      compareMetric: safeValue('compareMetric','Poblacion'),
+      compareA: safeValue('compareA',''),
+      compareB: safeValue('compareB',''),
+      compareC: safeValue('compareC','')
+    };
+  }
+
+  function applyState(state){
+    if(!state) return;
+    try{
+      if(window.updatePeruFilters){
+        if($('peruYear') && state.peruYear) $('peruYear').value = state.peruYear;
+        if($('peruDept') && state.peruDept) $('peruDept').value = state.peruDept;
+        window.updatePeruFilters('dept');
+        if($('peruProv') && state.peruProv) $('peruProv').value = state.peruProv;
+        window.updatePeruFilters('prov');
+        if($('peruDist') && state.peruDist) $('peruDist').value = state.peruDist;
+        if($('peruLayer') && state.peruLayer) $('peruLayer').value = state.peruLayer;
+      }
+      if(window.updateWorldCountries){
+        if($('worldMetric') && state.worldMetric) $('worldMetric').value = state.worldMetric;
+        if($('worldContinent') && state.worldContinent) $('worldContinent').value = state.worldContinent;
+        window.updateWorldCountries();
+        if($('worldCountry') && state.worldCountry) $('worldCountry').value = state.worldCountry;
+        if($('worldViewMode') && state.worldViewMode) $('worldViewMode').value = state.worldViewMode;
+      }
+      if($('globalScope') && state.globalScope) $('globalScope').value = state.globalScope;
+      if(window.updateGlobalRegionOptions) window.updateGlobalRegionOptions();
+      if(window.updateGlobalIndicatorOptions) window.updateGlobalIndicatorOptions();
+      if($('globalYear') && state.globalYear) $('globalYear').value = state.globalYear;
+      if($('globalRegion') && state.globalRegion) $('globalRegion').value = state.globalRegion;
+      if($('globalIndicator') && state.globalIndicator) $('globalIndicator').value = state.globalIndicator;
+      if($('compareScope') && state.compareScope) $('compareScope').value = state.compareScope;
+      if(window.updateComparatorOptions) window.updateComparatorOptions();
+      if($('compareMetric') && state.compareMetric) $('compareMetric').value = state.compareMetric;
+      if($('compareA') && state.compareA) $('compareA').value = state.compareA;
+      if($('compareB') && state.compareB) $('compareB').value = state.compareB;
+      if($('compareC') && state.compareC) $('compareC').value = state.compareC;
+      if(window.activateSection) window.activateSection(state.section || 'peruSection');
+      if(window.renderPeru) window.renderPeru(true);
+      if(window.renderWorld) window.renderWorld(true);
+      if(window.renderComparator) window.renderComparator(true);
+    } catch(err){
+      console.warn('No se pudo restaurar el estado guardado del dashboard.', err);
+    }
+  }
+
+  function readHashState(){
+    try{
+      const raw = location.hash.startsWith('#state=') ? decodeURIComponent(location.hash.slice(7)) : '';
+      return raw ? JSON.parse(raw) : null;
+    } catch(_err){
+      return null;
+    }
+  }
+
+  function persistState(){
+    const state = collectState();
+    try{ localStorage.setItem(storageKey, JSON.stringify(state)); }catch(_err){}
+    try{ history.replaceState(null, '', '#state=' + encodeURIComponent(JSON.stringify(state))); }catch(_err){}
+  }
+
+  const persistStateSoon = debounce(persistState, 180);
+
+  function showToast(message){
+    let toast = document.querySelector('.dashboard-toast');
+    if(!toast){
+      toast = document.createElement('div');
+      toast.className = 'dashboard-toast';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  function csvEscape(value){
+    const text = String(value ?? '');
+    return /[",\n;]/.test(text) ? '"' + text.replaceAll('"','""') + '"' : text;
+  }
+
+  function exportCurrentPeruTable(){
+    const table = $('peruTable')?.querySelector('table');
+    if(!table) return showToast('No hay tabla visible para exportar.');
+    const rows = Array.from(table.querySelectorAll('tr')).filter(row => row.style.display !== 'none');
+    const csv = rows.map(row => Array.from(row.children).map(cell => csvEscape(cell.innerText.trim())).join(';')).join('\n');
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0,10);
+    a.href = url;
+    a.download = `peru_detalle_${stamp}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('CSV del detalle Perú descargado.');
+  }
+
+  async function copyCurrentState(){
+    try{
+      persistState();
+      await navigator.clipboard.writeText(location.href);
+      showToast('Enlace del dashboard copiado.');
+    } catch(_err){
+      showToast('No se pudo copiar el enlace, pero el estado quedó guardado.');
+    }
+  }
+
+  function updateVisibleCount(){
+    const tbody = $('peruTable')?.querySelector('tbody');
+    const rows = tbody ? Array.from(tbody.querySelectorAll('tr')) : [];
+    const visible = rows.filter(r => r.style.display !== 'none').length;
+    const badge = $('peruVisibleRows');
+    if(badge) badge.textContent = `${visible} filas visibles`;
+  }
+
+  function bindPeruTableFilter(){
+    const input = $('peruTableFilter');
+    if(!input) return;
+    const run = () => {
+      const q = input.value.trim().toLowerCase();
+      const rows = $('peruTable')?.querySelectorAll('tbody tr') || [];
+      rows.forEach(row => {
+        const match = !q || row.innerText.toLowerCase().includes(q);
+        row.style.display = match ? '' : 'none';
+      });
+      updateVisibleCount();
+    };
+    filterTableHandler = debounce(run, 80);
+    input.oninput = filterTableHandler;
+    run();
+  }
+
+  function ensurePeruToolbar(){
+    const panel = $('peruTableZone')?.querySelector('.panel');
+    const head = panel?.querySelector('.panel-head');
+    if(!panel || !head) return;
+    let toolbar = panel.querySelector('.peru-table-toolbar');
+    if(!toolbar){
+      toolbar = document.createElement('div');
+      toolbar.className = 'peru-table-toolbar';
+      toolbar.innerHTML = `
+        <div class="peru-table-tools">
+          <input id="peruTableFilter" type="search" placeholder="Filtrar tabla por nombre, ubigeo o valor…" />
+          <button class="toolbar-btn" id="peruTableExport" type="button">Descargar CSV</button>
+          <button class="toolbar-btn primary" id="dashboardCopyState" type="button">Copiar estado</button>
+        </div>
+        <div class="table-toolbar-meta">
+          <span class="table-meta-pill"><strong>Tabla viva</strong> filtro instantáneo</span>
+          <span class="table-meta-pill" id="peruVisibleRows">0 filas visibles</span>
+        </div>`;
+      head.insertAdjacentElement('afterend', toolbar);
+      $('peruTableExport')?.addEventListener('click', exportCurrentPeruTable);
+      $('dashboardCopyState')?.addEventListener('click', copyCurrentState);
+    }
+    bindPeruTableFilter();
+    updateVisibleCount();
+  }
+
+  function ensureTopbarBadges(){
+    const host = document.querySelector('.dashboard-topbar > div');
+    if(!host || host.querySelector('.dashboard-badges')) return;
+    const badges = document.createElement('div');
+    badges.className = 'dashboard-badges';
+    badges.innerHTML = `
+      <span class="dashboard-badge"><strong>Render</strong> diferido y deduplicado</span>
+      <span class="dashboard-badge"><strong>Estado</strong> persistente y compartible</span>
+      <span class="dashboard-badge"><strong>Tabla Perú</strong> filtrable y exportable</span>`;
+    host.appendChild(badges);
+  }
+
+  function markIdleCharts(){
+    document.querySelectorAll('.chart-wrap').forEach(el => el.classList.add('is-idle'));
+  }
+
+  function installObservers(){
+    if(window.__dashboardObserversInstalled) return;
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          try{ if(entry.target.classList.contains('js-plotly-plot')) Plotly.Plots.resize(entry.target); }catch(_err){}
+        }
+      });
+    }, {rootMargin:'180px 0px'});
+    document.querySelectorAll('.chart, .js-plotly-plot').forEach(el => io.observe(el));
+    window.__dashboardObserversInstalled = true;
+  }
+
+  function installLazySearchList(){
+    const field = $('globalSearch');
+    const list = $('globalSearchList');
+    if(!field || !list || field.dataset.lazyReady === '1') return;
+    field.dataset.lazyReady = '1';
+    field.addEventListener('focus', () => {
+      if(list.childElementCount > 0) return;
+      if(Array.isArray(window.SEARCH_ENTRIES)){
+        list.innerHTML = window.SEARCH_ENTRIES.map(entry => `<option value="${String(entry.label || '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}"></option>`).join('');
+      }
+    }, {once:true});
+  }
+
+  function afterPeruRender(){
+    ensurePeruToolbar();
+    persistStateSoon();
+  }
+
+  function afterWorldRender(){
+    persistStateSoon();
+  }
+
+  function afterCompareRender(){
+    persistStateSoon();
+  }
+
+  const prevRenderPeru = typeof window.renderPeru === 'function' ? window.renderPeru.bind(window) : null;
+  const prevRenderWorld = typeof window.renderWorld === 'function' ? window.renderWorld.bind(window) : null;
+  const prevRenderComparator = typeof window.renderComparator === 'function' ? window.renderComparator.bind(window) : null;
+  const prevResizeAllPlots = typeof window.resizeAllPlots === 'function' ? window.resizeAllPlots.bind(window) : null;
+
+  if(prevRenderPeru){
+    window.renderPeru = function(force){
+      const sig = peruSignature();
+      if(!force && signatures.peru === sig){ afterPeruRender(); return; }
+      schedule('peru', () => {
+        if(!force && signatures.peru === sig) return;
+        signatures.peru = sig;
+        prevRenderPeru(force);
+        afterPeruRender();
+      });
+    };
+  }
+
+  if(prevRenderWorld){
+    window.renderWorld = function(force){
+      const sig = worldSignature();
+      const visible = $('worldSection')?.classList.contains('active');
+      if(!force && !visible){ return prevRenderWorld(force); }
+      if(!force && signatures.world === sig){ afterWorldRender(); return; }
+      schedule('world', () => {
+        if(!force && signatures.world === sig) return;
+        signatures.world = sig;
+        prevRenderWorld(force);
+        afterWorldRender();
+      });
+    };
+  }
+
+  if(prevRenderComparator){
+    window.renderComparator = function(force){
+      const sig = compareSignature();
+      const visible = $('worldSection')?.classList.contains('active');
+      if(!force && !visible){ return prevRenderComparator(force); }
+      if(!force && signatures.compare === sig){ afterCompareRender(); return; }
+      schedule('compare', () => {
+        if(!force && signatures.compare === sig) return;
+        signatures.compare = sig;
+        prevRenderComparator(force);
+        afterCompareRender();
+      });
+    };
+  }
+
+  if(prevResizeAllPlots){
+    window.resizeAllPlots = debounce(function(){
+      document.querySelectorAll('.js-plotly-plot').forEach(el => {
+        if(el.offsetParent === null) return;
+        try{ Plotly.Plots.resize(el); }catch(_err){}
+      });
+      prevResizeAllPlots();
+    }, 120);
+  }
+
+  function installPersistenceListeners(){
+    if(document.body.dataset.persistListenersReady === '1') return;
+    document.body.dataset.persistListenersReady = '1';
+    const ids = ['peruYear','peruDept','peruProv','peruDist','peruLayer','worldMetric','worldContinent','worldCountry','worldViewMode','globalScope','globalYear','globalRegion','globalIndicator','compareScope','compareMetric','compareA','compareB','compareC'];
+    ids.forEach(id => $(id)?.addEventListener('change', persistStateSoon));
+    document.querySelectorAll('button').forEach(btn => btn.addEventListener('click', persistStateSoon));
+    window.addEventListener('beforeunload', persistState);
+  }
+
+  function restoreSavedStateOnce(){
+    if(restoreDone) return;
+    restoreDone = true;
+    const state = readHashState() || (() => {
+      try{ return JSON.parse(localStorage.getItem(storageKey) || 'null'); }catch(_err){ return null; }
+    })();
+    if(state) applyState(state);
+    else persistStateSoon();
+  }
+
+  ensureTopbarBadges();
+  ensurePeruToolbar();
+  markIdleCharts();
+  installObservers();
+  installLazySearchList();
+  installPersistenceListeners();
+  restoreSavedStateOnce();
+})();
+</script>
+
+
+<style id="dashboard-layout-fix-patch">
+html,body{max-width:100%;overflow-x:hidden}
+.dashboard-workspace{width:100%;max-width:100%;align-items:start;overflow-x:clip}
+.dashboard-sidebar{
+  position:relative !important;
+  top:auto !important;
+  max-height:none !important;
+  overflow:visible !important;
+}
+.dashboard-main,
+.dashboard-main > *,
+.dashboard-main .section,
+.dashboard-main .section.active,
+.dashboard-main .filter-card,
+.dashboard-main .section-intro,
+.dashboard-main .kpis,
+.dashboard-main .grid-2,
+.dashboard-main .grid-2b,
+.dashboard-main .panel,
+.dashboard-main .chart-wrap,
+.dashboard-main .chart,
+.dashboard-main .plot-container,
+.dashboard-main .svg-container,
+.dashboard-main .js-plotly-plot{
+  min-width:0 !important;
+  max-width:100% !important;
+}
+.dashboard-main .js-plotly-plot,
+.dashboard-main .plot-container,
+.dashboard-main .svg-container,
+.dashboard-main .main-svg,
+.dashboard-main .chart svg{
+  width:100% !important;
+  max-width:100% !important;
+}
+.sidebar-reset-btn{width:100%;justify-content:center;margin-top:12px}
+@media (max-width:1280px){
+  .dashboard-workspace{grid-template-columns:minmax(0,1fr) !important}
+}
+</style>
+<script id="dashboard-neutral-defaults-patch">
+(function(){
+  const $ = id => document.getElementById(id);
+  const storageKey = 'dashboard_geopolitico_pro_state_v3';
+  const hasSharedState = location.hash.startsWith('#state=');
+
+  function setValue(id, value){
+    const el = $(id);
+    if(el) el.value = value;
+  }
+
+  function clearComparatorSelections(forceRender = true){
+    const scope = $('compareScope')?.value || 'world';
+    if(window.updateComparatorOptions) window.updateComparatorOptions();
+    setValue('compareMetric', 'Poblacion');
+    setValue('compareA', '');
+    setValue('compareB', '');
+    setValue('compareC', '');
+    if(forceRender && typeof window.renderComparator === 'function') window.renderComparator(true);
+  }
+
+  function applyNeutralDefaults(forceRender = true){
+    try{
+      if(typeof window.activateSection === 'function') window.activateSection('peruSection');
+
+      setValue('peruYear', '2026');
+      setValue('peruDept', 'Todos');
+      if(typeof window.updatePeruFilters === 'function') window.updatePeruFilters('dept');
+      setValue('peruProv', 'Todas');
+      if(typeof window.updatePeruFilters === 'function') window.updatePeruFilters('prov');
+      setValue('peruDist', 'Todos');
+      setValue('peruLayer', 'Poblacion');
+
+      setValue('worldMetric', 'Poblacion');
+      setValue('worldContinent', 'Todos');
+      if(typeof window.updateWorldCountries === 'function') window.updateWorldCountries();
+      setValue('worldCountry', 'Todos');
+      setValue('worldViewMode', 'ranking');
+
+      setValue('globalScope', 'active');
+      if(typeof window.updateGlobalRegionOptions === 'function') window.updateGlobalRegionOptions();
+      if(typeof window.updateGlobalIndicatorOptions === 'function') window.updateGlobalIndicatorOptions();
+      setValue('globalYear', '2026');
+      setValue('globalRegion', 'Todos');
+      setValue('globalIndicator', 'Poblacion');
+      if($('globalSearch')) $('globalSearch').value = '';
+      if($('globalSearchFeedback')) $('globalSearchFeedback').textContent = 'Listo para buscar.';
+
+      setValue('compareScope', 'world');
+      clearComparatorSelections(false);
+
+      try{ localStorage.removeItem(storageKey); }catch(_err){}
+
+      if(forceRender){
+        if(typeof window.renderPeru === 'function') window.renderPeru(true);
+        if(typeof window.renderWorld === 'function') window.renderWorld(true);
+        if(typeof window.renderComparator === 'function') window.renderComparator(true);
+        if(typeof window.resizeAllPlots === 'function'){
+          setTimeout(() => window.resizeAllPlots(), 60);
+          setTimeout(() => window.resizeAllPlots(), 220);
+          setTimeout(() => window.resizeAllPlots(), 500);
+        }
+      }
+    } catch(err){
+      console.warn('No se pudieron aplicar los valores neutros del dashboard.', err);
+    }
+  }
+
+  function installSidebarResetButton(){
+    const navBlock = Array.from(document.querySelectorAll('.dashboard-sidebar .sidebar-block')).find(block => block.querySelector('.tabbar'));
+    if(!navBlock || navBlock.querySelector('.sidebar-reset-btn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ghost-btn sidebar-reset-btn';
+    btn.textContent = 'Restaurar todo';
+    btn.addEventListener('click', () => setTimeout(() => applyNeutralDefaults(true), 0));
+    navBlock.appendChild(btn);
+  }
+
+  function bindExistingResetButtons(){
+    ['globalReset','dashboardResetMirror','peruReset','worldReset'].forEach(id => {
+      const btn = $(id);
+      if(!btn || btn.dataset.neutralPatchBound === '1') return;
+      btn.dataset.neutralPatchBound = '1';
+      btn.addEventListener('click', () => setTimeout(() => applyNeutralDefaults(true), 0));
+    });
+  }
+
+  function bindComparatorScopeReset(){
+    const scope = $('compareScope');
+    if(!scope || scope.dataset.neutralPatchBound === '1') return;
+    scope.dataset.neutralPatchBound = '1';
+    scope.addEventListener('change', () => {
+      setTimeout(() => {
+        clearComparatorSelections(true);
+      }, 0);
+    });
+  }
+
+  function reinforcePeruLayout(){
+    const peruTab = document.querySelector('.tabbar .tab[data-target="peruSection"]');
+    if(peruTab && peruTab.dataset.layoutPatchBound !== '1'){
+      peruTab.dataset.layoutPatchBound = '1';
+      peruTab.addEventListener('click', () => {
+        setTimeout(() => window.resizeAllPlots && window.resizeAllPlots(), 60);
+        setTimeout(() => window.resizeAllPlots && window.resizeAllPlots(), 220);
+        setTimeout(() => window.resizeAllPlots && window.resizeAllPlots(), 500);
+      });
+    }
+    window.addEventListener('resize', () => {
+      if(window.resizeAllPlots) window.resizeAllPlots();
+    });
+  }
+
+  installSidebarResetButton();
+  bindExistingResetButtons();
+  bindComparatorScopeReset();
+  reinforcePeruLayout();
+
+  if(!hasSharedState){
+    setTimeout(() => applyNeutralDefaults(true), 80);
+  } else {
+    setTimeout(() => {
+      installSidebarResetButton();
+      bindExistingResetButtons();
+      bindComparatorScopeReset();
+    }, 120);
+  }
+})();
+</script>
+
 </body>
 </html>
